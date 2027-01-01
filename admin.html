@@ -3,411 +3,241 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>현충원 원정대 | 골프원정대</title>
+  <title>현충원 원정대 | 카운터 관리자</title>
   <style>
     :root {
       --bg: #121417;
       --card: #1c1f24;
-      --card-sub: #252930;
+      --sub: #252930;
       --gold: #f5c518;
-      --gold-dim: #b89412;
-      --fire: #ff6b35;
+      --green: #2ecc71;
       --text: #f1f3f5;
       --muted: #9aa0a6;
-      --green: #2ecc71;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       background: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
       padding: 20px 16px 40px;
     }
-    .container { width: 100%; max-width: 440px; }
-    .header { text-align: center; margin-bottom: 20px; }
-    .header h1 {
-      font-size: 1.55rem;
+    .wrap { max-width: 520px; margin: 0 auto; }
+    h1 {
+      text-align: center;
       color: var(--gold);
-      letter-spacing: -0.5px;
-      margin-bottom: 6px;
+      font-size: 1.4rem;
+      margin-bottom: 18px;
     }
-    .header p { font-size: 0.88rem; color: var(--muted); }
-
-    .tabs {
-      display: flex;
-      background: var(--card);
-      border-radius: 12px;
-      padding: 4px;
-      margin-bottom: 16px;
-      gap: 4px;
-    }
-    .tab-btn {
-      flex: 1;
-      padding: 10px;
-      border: none;
-      border-radius: 9px;
-      background: transparent;
-      color: var(--muted);
-      font-size: 0.92rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: 0.2s;
-    }
-    .tab-btn.active {
-      background: var(--gold);
-      color: #000;
-    }
-
     .card {
       background: var(--card);
-      border-radius: 16px;
-      padding: 20px;
       border: 1px solid #2b3038;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
     }
-    .hidden { display: none !important; }
-
-    /* 로그인 화면 */
-    .login-box label {
+    .card-title {
+      font-size: 1.02rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+      color: var(--gold);
+    }
+    label {
       display: block;
-      font-size: 0.88rem;
+      font-size: 0.82rem;
       color: var(--muted);
-      margin-bottom: 8px;
+      margin-bottom: 5px;
     }
-    .input {
+    input, select {
       width: 100%;
-      padding: 13px 14px;
-      border-radius: 10px;
+      padding: 11px 12px;
+      border-radius: 8px;
       border: 1px solid #353b45;
       background: #14171a;
       color: #fff;
-      font-size: 1rem;
-      margin-bottom: 12px;
+      font-size: 0.96rem;
+      margin-bottom: 10px;
       outline: none;
     }
-    .input:focus { border-color: var(--gold); }
-    .btn-primary {
+    input:focus, select:focus { border-color: var(--gold); }
+    .row { display: flex; gap: 8px; }
+    .row > div { flex: 1; }
+    .btn {
       width: 100%;
-      padding: 13px;
+      padding: 12px;
       border: none;
-      border-radius: 10px;
-      background: var(--gold);
-      color: #000;
-      font-size: 1rem;
+      border-radius: 8px;
+      font-size: 0.98rem;
       font-weight: 800;
       cursor: pointer;
     }
-    .btn-secondary {
-      width: 100%;
-      padding: 10px;
-      border: 1px solid #3a404a;
-      border-radius: 10px;
-      background: transparent;
-      color: var(--muted);
-      font-size: 0.88rem;
-      cursor: pointer;
-      margin-top: 12px;
-    }
-    .msg {
-      text-align: center;
-      font-size: 0.88rem;
-      color: #ff7b72;
-      margin-top: 10px;
-      min-height: 20px;
-    }
-
-    /* 내 프로필 화면 */
-    .tier-badge {
-      display: inline-block;
-      background: linear-gradient(135deg, #2b2410, #1c1f24);
-      border: 1px solid var(--gold);
-      color: var(--gold);
-      padding: 6px 14px;
-      border-radius: 999px;
-      font-size: 0.9rem;
-      font-weight: 800;
-      margin-bottom: 10px;
-    }
-    .profile-name {
-      font-size: 1.5rem;
-      font-weight: 800;
-      margin-bottom: 14px;
-    }
-    .streak-box {
-      background: linear-gradient(135deg, #331e14, #221712);
-      border: 1px solid rgba(255, 107, 53, 0.55);
-      border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 16px;
-      text-align: center;
-    }
-    .streak-box.expired {
-      background: var(--card-sub);
-      border-color: #3a404a;
-    }
-    .streak-title {
-      font-size: 1.12rem;
-      font-weight: 800;
-      color: var(--fire);
-      margin-bottom: 4px;
-    }
-    .streak-box.expired .streak-title { color: var(--muted); }
-    .streak-sub { font-size: 0.85rem; color: #ddd; }
-
-    .xp-wrap {
-      background: var(--card-sub);
-      border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 14px;
-    }
-    .xp-top {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.9rem;
-      margin-bottom: 8px;
-      font-weight: 700;
-    }
-    .xp-bar-bg {
-      width: 100%;
-      height: 12px;
-      background: #121417;
-      border-radius: 999px;
-      overflow: hidden;
-    }
-    .xp-bar-fill {
-      height: 100%;
-      background: linear-gradient(90deg, var(--gold-dim), var(--gold));
-      border-radius: 999px;
-      transition: width 0.4s ease;
-    }
-    .xp-next {
+    .btn-gold { background: var(--gold); color: #000; }
+    .btn-green { background: var(--green); color: #000; }
+    .btn-sm {
+      padding: 6px 12px;
       font-size: 0.8rem;
-      color: var(--muted);
-      margin-top: 6px;
-      text-align: right;
+      width: auto;
+      background: var(--sub);
+      color: var(--text);
+      border: 1px solid #3a404a;
+      border-radius: 6px;
+      cursor: pointer;
     }
-
-    .benefit-box {
-      background: #171a1f;
-      border-radius: 12px;
-      padding: 14px;
-      font-size: 0.85rem;
-      line-height: 1.55;
-      color: #ced4da;
-      border: 1px dashed #353b45;
-    }
-    .benefit-box strong { color: var(--gold); }
-
-    /* 랭킹 */
-    .rank-list { display: flex; flex-direction: column; gap: 8px; }
-    .rank-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: var(--card-sub);
-      padding: 12px 14px;
-      border-radius: 10px;
-    }
-    .rank-item.top1 { border: 1px solid var(--gold); background: #262214; }
-    .rank-left { display: flex; align-items: center; gap: 10px; }
-    .rank-num {
-      width: 26px;
-      font-weight: 800;
+    #toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #222;
       color: var(--gold);
-      text-align: center;
+      border: 1px solid var(--gold);
+      padding: 12px 20px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.5);
+      display: none;
+      z-index: 99;
+      white-space: nowrap;
     }
-    .rank-name { font-weight: 700; font-size: 0.95rem; }
-    .rank-tier { font-size: 0.78rem; color: var(--muted); }
-    .rank-right { text-align: right; }
-    .rank-xp { font-weight: 800; color: var(--gold); font-size: 0.95rem; }
-    .rank-streak { font-size: 0.78rem; color: var(--fire); }
+    .rank-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 9px 10px;
+      border-bottom: 1px solid #2b3038;
+      font-size: 0.9rem;
+    }
+    .rank-row:last-child { border-bottom: none; }
   </style>
 </head>
 <body>
-  <div class="container">
-    <div class="header">
-      <h1>⚔️ 현충원 원정대 ⛳</h1>
-      <p>프렌즈스크린 대전현충원점 · 유성/세종/공주 저녁 스크린</p>
+  <div class="wrap">
+    <h1>⚔️ 현충원 원정대 카운터 관리자</h1>
+
+    <!-- 1. 원클릭 출석 체크 -->
+    <div class="card">
+      <div class="card-title">✅ 원클릭 출석 체크 (5일 연속 버프 자동 계산)</div>
+      <input id="chkPhone" type="tel" placeholder="손님 전화번호 입력 (숫자만)" onkeypress="if(event.key==='Enter') doCheckin()">
+      <button class="btn btn-gold" onclick="doCheckin()">출석 처리하기</button>
     </div>
 
-    <div class="tabs">
-      <button class="tab-btn active" id="tabMe" onclick="switchTab('me')">내 원정 정보</button>
-      <button class="tab-btn" id="tabRank" onclick="switchTab('rank')">명예의 전당</button>
+    <!-- 2. 신규 회원 가입 / 기존 단골 이관 -->
+    <div class="card">
+      <div class="card-title">📝 신규 회원 가입 / 기존 단골 등록</div>
+      <div class="row">
+        <div>
+          <label>이름 / 닉네임</label>
+          <input id="regName" type="text" placeholder="예: 김철수">
+        </div>
+        <div>
+          <label>초기 XP (단골 우대)</label>
+          <input id="regXp" type="number" value="1" min="0" step="1">
+        </div>
+      </div>
+      <label>전화번호</label>
+      <input id="regPhone" type="tel" placeholder="01012345678">
+      <label>구분</label>
+      <select id="regNote">
+        <option value="당근모임">당근모임 (저녁 12,000원)</option>
+        <option value="기존단골">기존단골 (저녁 12,000원)</option>
+        <option value="신규손님">신규손님</option>
+      </select>
+      <button class="btn btn-green" onclick="doRegister()">원정대 등록 완료</button>
     </div>
 
-    <!-- 내 원정 정보 탭 -->
-    <div class="card" id="panelMe">
-      <!-- 로그인 뷰 -->
-      <div class="login-box" id="loginView">
-        <label for="phoneInput">등록된 휴대폰 번호로 조회하세요</label>
-        <input id="phoneInput" class="input" type="tel" placeholder="예: 01012345678" maxlength="13">
-        <button class="btn-primary" onclick="login()">내 등급 · 연속 버프 확인</button>
-        <div class="msg" id="loginMsg"></div>
+    <!-- 3. 실시간 TOP 10 확인 -->
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <div class="card-title" style="margin:0;">🏆 현재 XP TOP 10</div>
+        <button class="btn-sm" onclick="loadRanking()">새로고침</button>
       </div>
-
-      <!-- 로그인 후 프로필 뷰 -->
-      <div id="profileView" class="hidden" style="text-align:center;">
-        <div class="tier-badge" id="pTier">🥉 신입 원정대원</div>
-        <div class="profile-name" id="pName">홍길동님</div>
-
-        <div class="streak-box" id="streakBox">
-          <div class="streak-title" id="pStreakTitle">🔥 3연속 원정 버프 유지 중!</div>
-          <div class="streak-sub" id="pStreakSub">D-2일 이내 재방문 시 연속 버프 유지</div>
-        </div>
-
-        <div class="xp-wrap">
-          <div class="xp-top">
-            <span>누적 원정 XP</span>
-            <span style="color:var(--gold);" id="pXp">0 XP</span>
-          </div>
-          <div class="xp-bar-bg">
-            <div class="xp-bar-fill" id="pBar" style="width:0%;"></div>
-          </div>
-          <div class="xp-next" id="pNext">다음 등급까지 0 XP</div>
-        </div>
-
-        <div class="benefit-box" style="text-align:left;">
-          <strong>🔥 5일 연속 원정 버프 안내</strong><br>
-          • 1연속: 기본 <strong>+1 XP</strong><br>
-          • 2연속 (5일 내): <strong>+1.5 XP</strong> 버프<br>
-          • 3연속 이상 (5일 내): <strong>+2 XP</strong> 버프 (최대)<br>
-          • 원정대원(당근·단골) 오후 2시 이후 <strong>12,000원 고정가</strong> 유지
-        </div>
-
-        <button class="btn-secondary" onclick="logout()">다른 번호로 조회</button>
-      </div>
-    </div>
-
-    <!-- 명예의 전당 탭 -->
-    <div class="card hidden" id="panelRank">
-      <div style="font-weight:800; color:var(--gold); margin-bottom:12px; font-size:1.05rem;">
-        🏆 시즌 XP TOP 10
-      </div>
-      <div class="rank-list" id="rankList">
-        <div style="text-align:center; color:var(--muted); padding:20px;">불러오는 중...</div>
-      </div>
+      <div id="rankBox" style="color:var(--muted); font-size:0.88rem;">불러오는 중...</div>
     </div>
   </div>
+
+  <div id="toast"></div>
 
   <script>
     const GAS_URL = 'https://script.google.com/macros/s/AKfycbxc3UpsVFZs2C1fjejvFLm4PveHwj6FIdKeXLCEBx7o-uuiTQ7WqIageVZhMapmpC4Prw/exec';
 
-    function switchTab(tab) {
-      const isMe = tab === 'me';
-      document.getElementById('tabMe').classList.toggle('active', isMe);
-      document.getElementById('tabRank').classList.toggle('active', !isMe);
-      document.getElementById('panelMe').classList.toggle('hidden', !isMe);
-      document.getElementById('panelRank').classList.toggle('hidden', isMe);
-      if (!isMe) loadRanking();
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.innerText = msg;
+      t.style.display = 'block';
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 3000);
     }
 
-    async function login(savedPhone) {
-      const inputEl = document.getElementById('phoneInput');
-      const phone = (savedPhone || inputEl.value).replace(/[^0-9]/g, '');
-      const msgEl = document.getElementById('loginMsg');
-
+    async function doCheckin() {
+      const el = document.getElementById('chkPhone');
+      const phone = el.value.replace(/[^0-9]/g, '');
       if (phone.length < 9) {
-        msgEl.innerText = '휴대폰 번호를 정확히 입력해 주세요.';
+        showToast('전화번호를 정확히 입력하세요.');
         return;
       }
-      msgEl.innerText = '조회 중...';
-
+      showToast('처리 중...');
       try {
-        const res = await fetch(`${GAS_URL}?action=login&phone=${phone}`).then(r => r.json());
-        if (!res.success) {
-          msgEl.innerText = res.message;
-          return;
+        const res = await fetch(GAS_URL, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'checkin', phone })
+        }).then(r => r.json());
+        showToast(res.message);
+        if (res.success) {
+          el.value = '';
+          loadRanking();
         }
-        localStorage.setItem('hcw_phone', phone);
-        msgEl.innerText = '';
-        renderProfile(res);
       } catch (e) {
-        msgEl.innerText = '서버 연결에 실패했습니다. 잠시 후 다시 시도하세요.';
+        showToast('오류가 발생했습니다.');
       }
     }
 
-    function renderProfile(data) {
-      document.getElementById('loginView').classList.add('hidden');
-      document.getElementById('profileView').classList.remove('hidden');
+    async function doRegister() {
+      const name = document.getElementById('regName').value.trim();
+      const phone = document.getElementById('regPhone').value.replace(/[^0-9]/g, '');
+      const initXp = document.getElementById('regXp').value;
+      const note = document.getElementById('regNote').value;
 
-      document.getElementById('pTier').innerText = data.tier;
-      document.getElementById('pName').innerText = `${data.name}님`;
-      document.getElementById('pXp').innerText = `${data.xp} XP`;
-
-      const box = document.getElementById('streakBox');
-      const title = document.getElementById('pStreakTitle');
-      const sub = document.getElementById('pStreakSub');
-
-      if (data.daysLeft > 0 && data.streak > 0) {
-        box.classList.remove('expired');
-        title.innerText = `🔥 ${data.streak}연속 원정 버프 유지 중!`;
-        const nextBonus = data.streak >= 2 ? '+2 XP' : '+1.5 XP';
-        sub.innerText = `D-${data.daysLeft}일 내 재방문 시 ${data.streak + 1}연속 (${nextBonus})`;
-      } else {
-        box.classList.add('expired');
-        title.innerText = '연속 버프 대기 중';
-        sub.innerText = '매장 방문 후 5일 이내 재방문하면 🔥 버프가 켜집니다!';
+      if (!name || phone.length < 9) {
+        showToast('이름과 전화번호를 확인하세요.');
+        return;
       }
-
-      const xp = Number(data.xp) || 0;
-      let prev = 0, next = 5;
-      if (xp >= 50) { prev = 50; next = 50; }
-      else if (xp >= 30) { prev = 30; next = 50; }
-      else if (xp >= 15) { prev = 15; next = 30; }
-      else if (xp >= 5)  { prev = 5;  next = 15; }
-
-      const pct = xp >= 50 ? 100 : Math.min(100, Math.round(((xp - prev) / (next - prev)) * 100));
-      document.getElementById('pBar').style.width = `${pct}%`;
-      document.getElementById('pNext').innerText = xp >= 50
-        ? '최고 등급 달성!'
-        : `다음 등급까지 ${(next - xp).toFixed(1).replace(/\.0$/, '')} XP`;
-    }
-
-    function logout() {
-      localStorage.removeItem('hcw_phone');
-      document.getElementById('phoneInput').value = '';
-      document.getElementById('profileView').classList.add('hidden');
-      document.getElementById('loginView').classList.remove('hidden');
+      showToast('등록 중...');
+      try {
+        const res = await fetch(GAS_URL, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'register', name, phone, initXp, note })
+        }).then(r => r.json());
+        showToast(res.message);
+        if (res.success) {
+          document.getElementById('regName').value = '';
+          document.getElementById('regPhone').value = '';
+          document.getElementById('regXp').value = '1';
+          loadRanking();
+        }
+      } catch (e) {
+        showToast('등록 실패: 네트워크를 확인하세요.');
+      }
     }
 
     async function loadRanking() {
-      const listEl = document.getElementById('rankList');
-      listEl.innerHTML = '<div style="text-align:center; color:var(--muted); padding:20px;">불러오는 중...</div>';
-
+      const box = document.getElementById('rankBox');
       try {
         const res = await fetch(`${GAS_URL}?action=ranking`).then(r => r.json());
         if (!res.success || !res.ranking.length) {
-          listEl.innerHTML = '<div style="text-align:center; color:var(--muted); padding:20px;">아직 등록된 원정대원이 없습니다.</div>';
+          box.innerHTML = '등록된 회원이 없습니다.';
           return;
         }
-        listEl.innerHTML = res.ranking.map((m, idx) => `
-          <div class="rank-item ${idx === 0 ? 'top1' : ''}">
-            <div class="rank-left">
-              <div class="rank-num">${idx === 0 ? '👑' : idx + 1}</div>
-              <div>
-                <div class="rank-name">${m.name}</div>
-                <div class="rank-tier">${m.tier}</div>
-              </div>
-            </div>
-            <div class="rank-right">
-              <div class="rank-xp">${m.xp} XP</div>
-              <div class="rank-streak">${m.streak >= 2 ? `🔥 ${m.streak}연속` : ''}</div>
-            </div>
+        box.innerHTML = res.ranking.map((m, i) => `
+          <div class="rank-row">
+            <span><strong>${i + 1}.</strong> ${m.name} <span style="color:var(--muted); font-size:0.8rem;">(${m.tier})</span></span>
+            <span><strong style="color:var(--gold);">${m.xp} XP</strong> ${m.streak >= 2 ? `🔥${m.streak}` : ''}</span>
           </div>
         `).join('');
       } catch (e) {
-        listEl.innerHTML = '<div style="text-align:center; color:#ff7b72; padding:20px;">불러오기 실패</div>';
+        box.innerHTML = '불러오기 실패';
       }
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
-      const saved = localStorage.getItem('hcw_phone');
-      if (saved) login(saved);
-    });
+    window.addEventListener('DOMContentLoaded', loadRanking);
   </script>
 </body>
 </html>
