@@ -1,483 +1,413 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>현충원 원정대 - 매장 키오스크</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>현충원 원정대 | 골프원정대</title>
   <style>
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif; user-select: none; }
+    :root {
+      --bg: #121417;
+      --card: #1c1f24;
+      --card-sub: #252930;
+      --gold: #f5c518;
+      --gold-dim: #b89412;
+      --fire: #ff6b35;
+      --text: #f1f3f5;
+      --muted: #9aa0a6;
+      --green: #2ecc71;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      margin: 0;
-      background:
-        radial-gradient(circle at 50% 0%, rgba(245, 158, 11, 0.14), transparent 55%),
-        #070a12;
-      color: #f8fafc;
-      display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 16px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 16px 40px;
     }
-    .kiosk {
-      width: 100%; max-width: 450px;
-      background: linear-gradient(180deg, #161f33 0%, #0d1320 100%);
-      border-radius: 26px; padding: 24px 20px;
-      box-shadow: 0 28px 60px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255,255,255,0.08);
-      border: 1px solid #2a3956;
+    .container { width: 100%; max-width: 440px; }
+    .header { text-align: center; margin-bottom: 20px; }
+    .header h1 {
+      font-size: 1.55rem;
+      color: var(--gold);
+      letter-spacing: -0.5px;
+      margin-bottom: 6px;
     }
-    .logo {
-      text-align: center; font-size: 25px; font-weight: 900; letter-spacing: 1px;
-      background: linear-gradient(180deg, #fef08a, #f59e0b);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-      cursor: pointer; margin-bottom: 2px;
-    }
-    .sub { text-align: center; font-size: 13px; color: #94a3b8; margin-bottom: 16px; }
+    .header p { font-size: 0.88rem; color: var(--muted); }
 
-    .phone-display {
-      width: 100%; padding: 15px; font-size: 28px; font-weight: 900; text-align: center; letter-spacing: 2px;
-      border-radius: 14px; border: 2px solid #eab308; background: #070b14; color: #fff; margin-bottom: 14px;
-      box-shadow: inset 0 0 18px rgba(234, 179, 8, 0.15);
+    .tabs {
+      display: flex;
+      background: var(--card);
+      border-radius: 12px;
+      padding: 4px;
+      margin-bottom: 16px;
+      gap: 4px;
     }
-    .pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
-    .key {
-      padding: 17px 0; font-size: 24px; font-weight: 800; border: none; border-radius: 14px;
-      background: linear-gradient(180deg, #2d3c59, #1d273b); color: #f8fafc; cursor: pointer;
-      box-shadow: 0 4px 0 #0b101b;
+    .tab-btn {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
     }
-    .key:active { transform: translateY(3px); box-shadow: 0 1px 0 #0b101b; }
-    .key-clear { background: linear-gradient(180deg, #475569, #334155); font-size: 17px; }
-    .key-enter {
-      grid-column: span 3; padding: 17px; font-size: 19px; font-weight: 900; margin-top: 4px;
-      background: linear-gradient(135deg, #fde047, #f59e0b 55%, #b45309); color: #1c1203;
-      box-shadow: 0 5px 0 #78350f, 0 0 24px rgba(245, 158, 11, 0.35);
-    }
-
-    @keyframes auraSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-    @keyframes crestBreath {
-      0%, 100% { transform: scale(1); filter: drop-shadow(0 0 12px var(--glow)); }
-      50% { transform: scale(1.035); filter: drop-shadow(0 0 26px var(--glow)); }
-    }
-    @keyframes ribbonShift {
-      0% { background-position: 0% 50%; }
-      50% { background-position: 100% 50%; }
-      100% { background-position: 0% 50%; }
-    }
-    @keyframes shimmerSweep {
-      0% { transform: translateX(-160%) skewX(-24deg); opacity: 0; }
-      20% { opacity: 0.55; }
-      55% { transform: translateX(260%) skewX(-24deg); opacity: 0; }
-      100% { transform: translateX(260%) skewX(-24deg); opacity: 0; }
-    }
-    @keyframes floatSpark {
-      0% { transform: translateY(20px) scale(0.5); opacity: 0; }
-      35% { opacity: 0.95; }
-      100% { transform: translateY(-210px) scale(1.1); opacity: 0; }
+    .tab-btn.active {
+      background: var(--gold);
+      color: #000;
     }
 
-    .crest-stage {
-      position: relative; width: 100%; height: 290px;
-      display: flex; align-items: center; justify-content: center;
-      margin-bottom: 12px; overflow: hidden; border-radius: 22px;
-      background:
-        radial-gradient(circle at 50% 50%, var(--bg-glow) 0%, #070b14 75%);
-      border: 1px solid rgba(255,255,255,0.12);
-      box-shadow: inset 0 0 40px rgba(0,0,0,0.85);
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 20px;
+      border: 1px solid #2b3038;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.35);
     }
-    .aura-ring {
-      position: absolute; width: 320px; height: 320px; border-radius: 50%;
-      background: conic-gradient(from 0deg, transparent, var(--accent), transparent 32%, var(--accent-2), transparent 66%, var(--accent));
-      opacity: var(--aura-opacity, 0.35); filter: blur(9px);
-      animation: auraSpin var(--spin-speed, 14s) linear infinite;
-    }
-    .shimmer-bar {
-      position: absolute; top: 0; left: 0; width: 40%; height: 100%;
-      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
-      pointer-events: none; z-index: 4;
-      animation: shimmerSweep var(--shimmer-speed, 5s) ease-in-out infinite;
-    }
-    .sparks {
-      position: absolute; inset: 0; pointer-events: none; z-index: 1; overflow: hidden;
-    }
-    .spark {
-      position: absolute; bottom: -10px; width: 4px; height: 4px; border-radius: 50%;
-      background: var(--accent); box-shadow: 0 0 8px var(--accent), 0 0 14px var(--accent-2);
-      opacity: 0; animation: floatSpark var(--spark-speed, 3.8s) linear infinite;
-    }
-
-    .crest-container {
-      position: relative; z-index: 3; width: 270px; height: 270px;
-      display: flex; align-items: center; justify-content: center;
-      animation: crestBreath var(--breath-speed, 3.0s) ease-in-out infinite;
-    }
-    .level-core {
-      position: absolute;
-      top: 50%; left: 50%;
-      transform: translate(-50%, -50%);
-      width: 96px; height: 96px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 50% 35%, #1e293b 0%, #090d16 70%, #03050a 100%);
-      box-shadow: inset 0 0 18px rgba(0,0,0,0.95), 0 0 16px var(--glow);
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      z-index: 2;
-      pointer-events: none;
-    }
-    .lv-prefix {
-      font-size: 11px; font-weight: 800; letter-spacing: 2px;
-      color: var(--accent); opacity: 0.9; line-height: 1;
-      margin-bottom: 2px;
-    }
-    .lv-number {
-      font-size: 34px; font-weight: 900; line-height: 1;
-      color: #ffffff;
-      text-shadow: 0 2px 10px rgba(0,0,0,0.95), 0 0 14px var(--accent);
-    }
-    .crest-img {
-      position: relative; z-index: 3;
-      width: 100%; height: 100%; object-fit: contain;
-      pointer-events: none;
-    }
-
-    .id-plate { position: relative; z-index: 5; margin-top: -18px; margin-bottom: 14px; text-align: center; }
-    .id-ribbon {
-      display: inline-block; padding: 8px 26px; border-radius: 999px;
-      font-size: 20px; font-weight: 900; letter-spacing: 0.6px;
-      background: linear-gradient(90deg, var(--accent-2), var(--accent), var(--accent-2));
-      background-size: 240% 240%; animation: ribbonShift 3.5s ease infinite;
-      color: #090d16; box-shadow: 0 6px 22px var(--glow), inset 0 1px 0 rgba(255,255,255,0.7);
-      border: 2px solid rgba(255,255,255,0.5);
-    }
-    .meta-row { display: flex; justify-content: center; gap: 10px; margin-top: 8px; font-size: 13px; color: #cbd5e1; font-weight: 700; }
-    .meta-pill { background: #0a101d; border: 1px solid #2b3a55; padding: 4px 12px; border-radius: 999px; }
-
-    .tier-iron       { --accent: #94a3b8; --accent-2: #334155; --glow: rgba(148,163,184,0.35); --bg-glow: rgba(100,116,139,0.22); --spin-speed: 26s; --breath-speed: 4.8s; --aura-opacity: 0.18; --shimmer-speed: 8s; --spark-speed: 5.5s; }
-    .tier-bronze     { --accent: #f59e0b; --accent-2: #78350f; --glow: rgba(217,119,6,0.5);    --bg-glow: rgba(180,83,9,0.30);    --spin-speed: 20s; --breath-speed: 4.0s; --aura-opacity: 0.30; --shimmer-speed: 7s; --spark-speed: 4.8s; }
-    .tier-silver     { --accent: #f8fafc; --accent-2: #64748b; --glow: rgba(226,232,240,0.72); --bg-glow: rgba(148,163,184,0.32); --spin-speed: 14s; --breath-speed: 3.4s; --aura-opacity: 0.40; --shimmer-speed: 5.8s; --spark-speed: 4.2s; }
-    .tier-gold       { --accent: #fde047; --accent-2: #b45309; --glow: rgba(250,204,21,0.82);  --bg-glow: rgba(234,179,8,0.40);   --spin-speed: 11s; --breath-speed: 2.8s; --aura-opacity: 0.52; --shimmer-speed: 4.8s; --spark-speed: 3.5s; }
-    .tier-platinum   { --accent: #5eead4; --accent-2: #0284c7; --glow: rgba(45,212,191,0.90);  --bg-glow: rgba(14,165,233,0.42);  --spin-speed: 8.5s;--breath-speed: 2.4s; --aura-opacity: 0.62; --shimmer-speed: 4.0s; --spark-speed: 3.0s; }
-    .tier-master     { --accent: #c084fc; --accent-2: #4f46e5; --glow: rgba(168,85,247,0.96);  --bg-glow: rgba(99,102,241,0.48);  --spin-speed: 6.0s;--breath-speed: 2.0s; --aura-opacity: 0.74; --shimmer-speed: 3.4s; --spark-speed: 2.5s; }
-    .tier-challenger { --accent: #fef08a; --accent-2: #ea580c; --glow: rgba(251,191,36,1.0);   --bg-glow: rgba(245,158,11,0.58);  --spin-speed: 4.2s;--breath-speed: 1.6s; --aura-opacity: 0.90; --shimmer-speed: 2.8s; --spark-speed: 2.0s; }
-
-    .visit-btn {
-      width: 100%; padding: 15px; font-size: 18px; font-weight: 900; border: none; border-radius: 14px;
-      background: linear-gradient(135deg, #4ade80, #16a34a); color: #052e16; cursor: pointer;
-      box-shadow: 0 4px 0 #14532d; margin-bottom: 10px;
-    }
-    .visit-btn:disabled { background: #334155; color: #94a3b8; box-shadow: none; cursor: default; }
-    .item { background: #090e19; padding: 12px 14px; border-radius: 12px; font-size: 14px; border: 1px solid #23314d; color: #e2e8f0; }
-
-    .preview-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 12px; }
-    .preview-btn { padding: 7px 2px; font-size: 11px; font-weight: 800; border-radius: 8px; border: 1px solid #334155; background: #162033; color: #cbd5e1; cursor: pointer; }
-    .back-btn { width: 100%; padding: 13px; font-size: 15px; font-weight: 800; border: none; border-radius: 12px; background: #243047; color: #e2e8f0; cursor: pointer; margin-top: 10px; }
-    .timer { text-align: center; font-size: 12px; color: #94a3b8; margin-top: 8px; }
-
-    .modal-bg {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.78);
-      display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 999;
-    }
-    .modal {
-      width: 100%; max-width: 420px; background: #141d30; border: 1px solid #eab308;
-      border-radius: 20px; padding: 20px;
-    }
-    .modal h3 { margin: 0 0 12px; color: #fbbf24; font-size: 18px; }
-    .modal input {
-      width: 100%; padding: 12px; margin-bottom: 10px; border-radius: 10px;
-      border: 1px solid #334155; background: #090e19; color: #fff; font-size: 15px;
-    }
-    .modal-actions { display: flex; gap: 8px; }
-    .modal-actions button { flex: 1; padding: 12px; border: none; border-radius: 10px; font-weight: 800; cursor: pointer; }
-
     .hidden { display: none !important; }
+
+    /* 로그인 화면 */
+    .login-box label {
+      display: block;
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .input {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 10px;
+      border: 1px solid #353b45;
+      background: #14171a;
+      color: #fff;
+      font-size: 1rem;
+      margin-bottom: 12px;
+      outline: none;
+    }
+    .input:focus { border-color: var(--gold); }
+    .btn-primary {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 10px;
+      background: var(--gold);
+      color: #000;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-secondary {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #3a404a;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.88rem;
+      cursor: pointer;
+      margin-top: 12px;
+    }
+    .msg {
+      text-align: center;
+      font-size: 0.88rem;
+      color: #ff7b72;
+      margin-top: 10px;
+      min-height: 20px;
+    }
+
+    /* 내 프로필 화면 */
+    .tier-badge {
+      display: inline-block;
+      background: linear-gradient(135deg, #2b2410, #1c1f24);
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+    .profile-name {
+      font-size: 1.5rem;
+      font-weight: 800;
+      margin-bottom: 14px;
+    }
+    .streak-box {
+      background: linear-gradient(135deg, #331e14, #221712);
+      border: 1px solid rgba(255, 107, 53, 0.55);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+    .streak-box.expired {
+      background: var(--card-sub);
+      border-color: #3a404a;
+    }
+    .streak-title {
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: var(--fire);
+      margin-bottom: 4px;
+    }
+    .streak-box.expired .streak-title { color: var(--muted); }
+    .streak-sub { font-size: 0.85rem; color: #ddd; }
+
+    .xp-wrap {
+      background: var(--card-sub);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .xp-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+    .xp-bar-bg {
+      width: 100%;
+      height: 12px;
+      background: #121417;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .xp-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--gold-dim), var(--gold));
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+    .xp-next {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 6px;
+      text-align: right;
+    }
+
+    .benefit-box {
+      background: #171a1f;
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 0.85rem;
+      line-height: 1.55;
+      color: #ced4da;
+      border: 1px dashed #353b45;
+    }
+    .benefit-box strong { color: var(--gold); }
+
+    /* 랭킹 */
+    .rank-list { display: flex; flex-direction: column; gap: 8px; }
+    .rank-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--card-sub);
+      padding: 12px 14px;
+      border-radius: 10px;
+    }
+    .rank-item.top1 { border: 1px solid var(--gold); background: #262214; }
+    .rank-left { display: flex; align-items: center; gap: 10px; }
+    .rank-num {
+      width: 26px;
+      font-weight: 800;
+      color: var(--gold);
+      text-align: center;
+    }
+    .rank-name { font-weight: 700; font-size: 0.95rem; }
+    .rank-tier { font-size: 0.78rem; color: var(--muted); }
+    .rank-right { text-align: right; }
+    .rank-xp { font-weight: 800; color: var(--gold); font-size: 0.95rem; }
+    .rank-streak { font-size: 0.78rem; color: var(--fire); }
   </style>
 </head>
 <body>
-
-  <div id="inputView" class="kiosk">
-    <div class="logo" onclick="handleLogoTap()">🐉 현충원 원정대</div>
-    <div class="sub">전화번호만 누르면 내 휘장과 스크린 ID가 열립니다</div>
-    <div class="phone-display" id="phoneDisplay">010-</div>
-    <div class="pad">
-      <button type="button" class="key" onclick="addNum('1')">1</button>
-      <button type="button" class="key" onclick="addNum('2')">2</button>
-      <button type="button" class="key" onclick="addNum('3')">3</button>
-      <button type="button" class="key" onclick="addNum('4')">4</button>
-      <button type="button" class="key" onclick="addNum('5')">5</button>
-      <button type="button" class="key" onclick="addNum('6')">6</button>
-      <button type="button" class="key" onclick="addNum('7')">7</button>
-      <button type="button" class="key" onclick="addNum('8')">8</button>
-      <button type="button" class="key" onclick="addNum('9')">9</button>
-      <button type="button" class="key key-clear" onclick="clearAll()">초기화</button>
-      <button type="button" class="key" onclick="addNum('0')">0</button>
-      <button type="button" class="key key-clear" onclick="delNum()">지움</button>
-      <button type="button" id="searchBtn" class="key key-enter" onclick="showProfile()">내 휘장 · 퀘스트 보기</button>
+  <div class="container">
+    <div class="header">
+      <h1>⚔️ 현충원 원정대 ⛳</h1>
+      <p>프렌즈스크린 대전현충원점 · 유성/세종/공주 저녁 스크린</p>
     </div>
-  </div>
 
-  <div id="profileView" class="kiosk hidden">
-    <div id="tierScope" class="tier-iron">
-      <div class="crest-stage">
-        <div class="aura-ring"></div>
-        <div class="shimmer-bar"></div>
-        <div class="sparks" id="sparksLayer">
-          <span class="spark" style="left:16%; animation-delay:0s;"></span>
-          <span class="spark" style="left:28%; animation-delay:0.8s;"></span>
-          <span class="spark" style="left:41%; animation-delay:1.5s;"></span>
-          <span class="spark" style="left:58%; animation-delay:0.4s;"></span>
-          <span class="spark" style="left:72%; animation-delay:1.2s;"></span>
-          <span class="spark" style="left:84%; animation-delay:2.0s;"></span>
+    <div class="tabs">
+      <button class="tab-btn active" id="tabMe" onclick="switchTab('me')">내 원정 정보</button>
+      <button class="tab-btn" id="tabRank" onclick="switchTab('rank')">명예의 전당</button>
+    </div>
+
+    <!-- 내 원정 정보 탭 -->
+    <div class="card" id="panelMe">
+      <!-- 로그인 뷰 -->
+      <div class="login-box" id="loginView">
+        <label for="phoneInput">등록된 휴대폰 번호로 조회하세요</label>
+        <input id="phoneInput" class="input" type="tel" placeholder="예: 01012345678" maxlength="13">
+        <button class="btn-primary" onclick="login()">내 등급 · 연속 버프 확인</button>
+        <div class="msg" id="loginMsg"></div>
+      </div>
+
+      <!-- 로그인 후 프로필 뷰 -->
+      <div id="profileView" class="hidden" style="text-align:center;">
+        <div class="tier-badge" id="pTier">🥉 신입 원정대원</div>
+        <div class="profile-name" id="pName">홍길동님</div>
+
+        <div class="streak-box" id="streakBox">
+          <div class="streak-title" id="pStreakTitle">🔥 3연속 원정 버프 유지 중!</div>
+          <div class="streak-sub" id="pStreakSub">D-2일 이내 재방문 시 연속 버프 유지</div>
         </div>
-        <div class="crest-container">
-          <div class="level-core">
-            <span class="lv-prefix">LV</span>
-            <span class="lv-number" id="centerLevelNum">1</span>
+
+        <div class="xp-wrap">
+          <div class="xp-top">
+            <span>누적 원정 XP</span>
+            <span style="color:var(--gold);" id="pXp">0 XP</span>
           </div>
-          <img id="crestImg" class="crest-img" src="iron.png" alt="등급 휘장 프레임" />
+          <div class="xp-bar-bg">
+            <div class="xp-bar-fill" id="pBar" style="width:0%;"></div>
+          </div>
+          <div class="xp-next" id="pNext">다음 등급까지 0 XP</div>
         </div>
-      </div>
-      <div class="id-plate">
-        <div class="id-ribbon" id="screenIdBadge">스크린ID 미등록</div>
-        <div class="meta-row">
-          <span class="meta-pill" id="tierLabel">아이언 견습생</span>
-          <span class="meta-pill" id="visitLabel">방문 0회</span>
+
+        <div class="benefit-box" style="text-align:left;">
+          <strong>🔥 5일 연속 원정 버프 안내</strong><br>
+          • 1연속: 기본 <strong>+1 XP</strong><br>
+          • 2연속 (5일 내): <strong>+1.5 XP</strong> 버프<br>
+          • 3연속 이상 (5일 내): <strong>+2 XP</strong> 버프 (최대)<br>
+          • 원정대원(당근·단골) 오후 2시 이후 <strong>12,000원 고정가</strong> 유지
         </div>
+
+        <button class="btn-secondary" onclick="logout()">다른 번호로 조회</button>
       </div>
     </div>
 
-    <button type="button" id="checkInBtn" class="visit-btn" onclick="checkInToday()">오늘 방문 출석 체크 (+1회)</button>
-    <div class="item" id="rewardBox">🎁 3회 방문 시 브론즈 휘장 + 커피 쿠폰</div>
-
-    <div class="preview-bar">
-      <button type="button" class="preview-btn" onclick="previewByRank(0)">1.아이언</button>
-      <button type="button" class="preview-btn" onclick="previewByRank(1)">2.브론즈</button>
-      <button type="button" class="preview-btn" onclick="previewByRank(2)">3.실버</button>
-      <button type="button" class="preview-btn" onclick="previewByRank(3)">4.골드</button>
-      <button type="button" class="preview-btn" onclick="previewByRank(4)">5.플래티넘</button>
-      <button type="button" class="preview-btn" onclick="previewByRank(5)">6.마스터</button>
-      <button type="button" class="preview-btn" onclick="previewByRank(6)">7.챌린저</button>
-      <button type="button" class="preview-btn" style="color:#fbbf24;" onclick="showProfile()">내등급</button>
-    </div>
-
-    <button type="button" class="back-btn" onclick="resetToHome()">처음으로 돌아가기</button>
-    <div class="timer" id="timerText">15초 후 자동으로 첫 화면으로 돌아갑니다</div>
-  </div>
-
-  <div id="adminModal" class="modal-bg hidden" onclick="handleBackdropClick(event)">
-    <div class="modal" onclick="event.stopPropagation()">
-      <h3>🛠️ 매장 PC 회원 · 스크린ID 등록</h3>
-      <div id="adminAuthBox">
-        <input id="pinInput" type="password" placeholder="관리자 PIN (기본: 1234)" />
-        <div class="modal-actions">
-          <button type="button" style="background:#f59e0b;color:#0f172a;" onclick="unlockAdmin()">접속</button>
-          <button type="button" style="background:#334155;color:#fff;" onclick="closeAdmin()">닫기</button>
-        </div>
+    <!-- 명예의 전당 탭 -->
+    <div class="card hidden" id="panelRank">
+      <div style="font-weight:800; color:var(--gold); margin-bottom:12px; font-size:1.05rem;">
+        🏆 시즌 XP TOP 10
       </div>
-      <div id="adminFormBox" class="hidden">
-        <input id="admPhone" type="tel" placeholder="휴대폰 번호 (예: 01012345678)" />
-        <input id="admScreenId" type="text" placeholder="스크린골프 아이디 (예: 독수리_김사장)" />
-        <input id="admVisits" type="number" placeholder="누적 방문 횟수 (예: 30)" />
-        <div class="modal-actions">
-          <button type="button" id="admSaveBtn" style="background:#22c55e;color:#052e16;" onclick="saveMemberFromAdmin()">저장/반영</button>
-          <button type="button" style="background:#334155;color:#fff;" onclick="closeAdmin()">닫기</button>
-        </div>
+      <div class="rank-list" id="rankList">
+        <div style="text-align:center; color:var(--muted); padding:20px;">불러오는 중...</div>
       </div>
     </div>
   </div>
 
   <script>
-    const API_URL = "https://script.google.com/macros/s/AKfycbxc3UpsVFZs2C1fjejvFLm4PveHwj6FIdKeXLCEBx7o-uuiTQ7WqIageVZhMapmpC4Prw/exec";
+    const GAS_URL = 'https://script.google.com/macros/s/AKfycbxc3UpsVFZs2C1fjejvFLm4PveHwj6FIdKeXLCEBx7o-uuiTQ7WqIageVZhMapmpC4Prw/exec';
 
-    let phone = "010", countdown = null, timeLeft = 15, logoTaps = 0;
+    function switchTab(tab) {
+      const isMe = tab === 'me';
+      document.getElementById('tabMe').classList.toggle('active', isMe);
+      document.getElementById('tabRank').classList.toggle('active', !isMe);
+      document.getElementById('panelMe').classList.toggle('hidden', !isMe);
+      document.getElementById('panelRank').classList.toggle('hidden', isMe);
+      if (!isMe) loadRanking();
+    }
 
-    const TIERS = [
-      { rank: 1, min: 0,  css:"tier-iron",       img:"iron.png",       lv:"1",  name:"아이언 견습생",   reward:"3회 방문 시 브론즈 휘장 + 커피 쿠폰" },
-      { rank: 2, min: 3,  css:"tier-bronze",     img:"bronze.png",     lv:"5",  name:"브론즈 탐험가",   reward:"아메리카노 1잔 무료 쿠폰" },
-      { rank: 3, min: 5,  css:"tier-silver",     img:"silver.png",     lv:"10", name:"실버 기사단",     reward:"음료 1잔 + 30분 추가 쿠폰" },
-      { rank: 4, min: 10, css:"tier-gold",       img:"gold.png",       lv:"15", name:"골드 수호자",     reward:"1시간 무료 이용권 달성!" },
-      { rank: 5, min: 15, css:"tier-platinum",   img:"platinum.png",   lv:"20", name:"플래티넘 백룡",   reward:"쌍룡 휘장 개방 + 1시간 무료권" },
-      { rank: 6, min: 20, css:"tier-master",     img:"master.png",     lv:"30", name:"마스터 청룡",     reward:"청룡 오라 + 월 1회 2시간 무료" },
-      { rank: 7, min: 30, css:"tier-challenger", img:"challenger.png", lv:"40", name:"챌린저 황금천룡", reward:"최고 황금천룡 휘장 + VIP 혜택" }
-    ];
+    async function login(savedPhone) {
+      const inputEl = document.getElementById('phoneInput');
+      const phone = (savedPhone || inputEl.value).replace(/[^0-9]/g, '');
+      const msgEl = document.getElementById('loginMsg');
 
-    function getTier(visits) {
-      let current = TIERS[0];
-      for (const t of TIERS) {
-        if (visits >= t.min) current = t;
+      if (phone.length < 9) {
+        msgEl.innerText = '휴대폰 번호를 정확히 입력해 주세요.';
+        return;
       }
-      return current;
-    }
+      msgEl.innerText = '조회 중...';
 
-    function toDateStr(val) {
-      if (!val) return "";
-      const d = new Date(val);
-      if (isNaN(d.getTime())) return String(val).slice(0, 10);
-      return d.toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" });
-    }
-
-    function formatPhone(p) {
-      if (p.length <= 3) return p + "-";
-      if (p.length <= 7) return p.slice(0,3) + "-" + p.slice(3);
-      return p.slice(0,3) + "-" + p.slice(3,7) + "-" + p.slice(7,11);
-    }
-    function addNum(n) { if (phone.length < 11) { phone += n; phoneDisplay.innerText = formatPhone(phone); } }
-    function delNum() { if (phone.length > 3) { phone = phone.slice(0,-1); phoneDisplay.innerText = formatPhone(phone); } }
-    function clearAll() { phone = "010"; phoneDisplay.innerText = "010-"; }
-
-    function applyTierUI(user) {
-      const visits = user.visits || 0;
-      const t = getTier(visits);
-      tierScope.className = t.css;
-      crestImg.src = t.img;
-      centerLevelNum.textContent = String(Math.max(1, visits));
-      sparksLayer.style.display = t.rank >= 3 ? "block" : "none";
-      screenIdBadge.textContent = user.screenId ? `⛳ ${user.screenId}` : "스크린ID 미등록 (PC 등록)";
-      tierLabel.textContent = t.name;
-      visitLabel.textContent = `방문 ${visits}회`;
-      rewardBox.textContent = `🎁 ${t.reward}`;
-    }
-
-    function previewByRank(idx) {
-      const t = TIERS[idx];
-      tierScope.className = t.css;
-      crestImg.src = t.img;
-      centerLevelNum.textContent = t.lv;
-      sparksLayer.style.display = t.rank >= 3 ? "block" : "none";
-      tierLabel.textContent = t.name;
-      rewardBox.textContent = `🎁 ${t.reward}`;
-      startTimer();
-    }
-
-    async function showProfile() {
-      if (phone.length < 11) return alert("휴대폰 번호 11자리를 눌러주세요.");
-
-      searchBtn.disabled = true;
-      searchBtn.innerText = "조회 중...";
       try {
-        const res = await fetch(`${API_URL}?phone=${encodeURIComponent(phone)}`);
-        const data = await res.json();
-        if (!data.ok) throw new Error("fail");
-
-        const user = data.user;
-        applyTierUI(user);
-
-        const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" });
-        const last = toDateStr(user.lastVisit);
-        checkInBtn.disabled = (last === today);
-        checkInBtn.innerText = checkInBtn.disabled ? "오늘 출석 완료! (내일 다시)" : "오늘 방문 출석 체크 (+1회)";
-
-        inputView.classList.add("hidden");
-        profileView.classList.remove("hidden");
-        startTimer();
-      } catch (e) {
-        alert("구글 시트 연결에 실패했습니다. 웹 앱 배포 권한(모든 사용자)과 시트 이름(Members)을 확인해주세요.");
-      } finally {
-        searchBtn.disabled = false;
-        searchBtn.innerText = "내 휘장 · 퀘스트 보기";
-      }
-    }
-
-    async function checkInToday() {
-      checkInBtn.disabled = true;
-      checkInBtn.innerText = "저장 중...";
-      try {
-        const res = await fetch(API_URL, {
-          method: "POST",
-          body: JSON.stringify({ action: "checkin", phone })
-        });
-        const data = await res.json();
-        if (data.ok) {
-          applyTierUI(data.user);
-          checkInBtn.innerText = "오늘 출석 완료! (내일 다시)";
-        } else {
-          throw new Error("fail");
+        const res = await fetch(`${GAS_URL}?action=login&phone=${phone}`).then(r => r.json());
+        if (!res.success) {
+          msgEl.innerText = res.message;
+          return;
         }
+        localStorage.setItem('hcw_phone', phone);
+        msgEl.innerText = '';
+        renderProfile(res);
       } catch (e) {
-        alert("출석 저장에 실패했습니다.");
-        checkInBtn.disabled = false;
-        checkInBtn.innerText = "오늘 방문 출석 체크 (+1회)";
-      }
-      startTimer();
-    }
-
-    function startTimer() {
-      clearInterval(countdown);
-      timeLeft = 15;
-      timerText.innerText = `${timeLeft}초 후 자동으로 첫 화면으로 돌아갑니다`;
-      countdown = setInterval(() => {
-        timeLeft -= 1;
-        timerText.innerText = `${timeLeft}초 후 자동으로 첫 화면으로 돌아갑니다`;
-        if (timeLeft <= 0) resetToHome();
-      }, 1000);
-    }
-
-    function resetToHome() {
-      clearInterval(countdown);
-      clearAll();
-      profileView.classList.add("hidden");
-      inputView.classList.remove("hidden");
-    }
-
-    function handleLogoTap() {
-      logoTaps += 1;
-      if (logoTaps >= 5) {
-        logoTaps = 0;
-        adminModal.classList.remove("hidden");
-        adminAuthBox.classList.remove("hidden");
-        adminFormBox.classList.add("hidden");
-        pinInput.value = "";
+        msgEl.innerText = '서버 연결에 실패했습니다. 잠시 후 다시 시도하세요.';
       }
     }
-    async function unlockAdmin() {
-      if (pinInput.value !== "1234") return alert("PIN이 맞지 않습니다.");
-      adminAuthBox.classList.add("hidden");
-      adminFormBox.classList.remove("hidden");
-      const rawPhone = phone.length === 11 ? phone : "";
-      admPhone.value = rawPhone;
-      admScreenId.value = "";
-      admVisits.value = 0;
-      if (rawPhone) {
-        try {
-          const res = await fetch(`${API_URL}?phone=${encodeURIComponent(rawPhone)}`);
-          const data = await res.json();
-          if (data.ok && data.user) {
-            admScreenId.value = data.user.screenId || "";
-            admVisits.value = data.user.visits || 0;
-          }
-        } catch (e) {}
-      }
-    }
-    async function saveMemberFromAdmin() {
-      const p = admPhone.value.replace(/[^0-9]/g, "");
-      if (p.length < 10) return alert("번호를 확인해주세요.");
 
-      admSaveBtn.disabled = true;
-      admSaveBtn.innerText = "저장 중...";
+    function renderProfile(data) {
+      document.getElementById('loginView').classList.add('hidden');
+      document.getElementById('profileView').classList.remove('hidden');
+
+      document.getElementById('pTier').innerText = data.tier;
+      document.getElementById('pName').innerText = `${data.name}님`;
+      document.getElementById('pXp').innerText = `${data.xp} XP`;
+
+      const box = document.getElementById('streakBox');
+      const title = document.getElementById('pStreakTitle');
+      const sub = document.getElementById('pStreakSub');
+
+      if (data.daysLeft > 0 && data.streak > 0) {
+        box.classList.remove('expired');
+        title.innerText = `🔥 ${data.streak}연속 원정 버프 유지 중!`;
+        const nextBonus = data.streak >= 2 ? '+2 XP' : '+1.5 XP';
+        sub.innerText = `D-${data.daysLeft}일 내 재방문 시 ${data.streak + 1}연속 (${nextBonus})`;
+      } else {
+        box.classList.add('expired');
+        title.innerText = '연속 버프 대기 중';
+        sub.innerText = '매장 방문 후 5일 이내 재방문하면 🔥 버프가 켜집니다!';
+      }
+
+      const xp = Number(data.xp) || 0;
+      let prev = 0, next = 5;
+      if (xp >= 50) { prev = 50; next = 50; }
+      else if (xp >= 30) { prev = 30; next = 50; }
+      else if (xp >= 15) { prev = 15; next = 30; }
+      else if (xp >= 5)  { prev = 5;  next = 15; }
+
+      const pct = xp >= 50 ? 100 : Math.min(100, Math.round(((xp - prev) / (next - prev)) * 100));
+      document.getElementById('pBar').style.width = `${pct}%`;
+      document.getElementById('pNext').innerText = xp >= 50
+        ? '최고 등급 달성!'
+        : `다음 등급까지 ${(next - xp).toFixed(1).replace(/\.0$/, '')} XP`;
+    }
+
+    function logout() {
+      localStorage.removeItem('hcw_phone');
+      document.getElementById('phoneInput').value = '';
+      document.getElementById('profileView').classList.add('hidden');
+      document.getElementById('loginView').classList.remove('hidden');
+    }
+
+    async function loadRanking() {
+      const listEl = document.getElementById('rankList');
+      listEl.innerHTML = '<div style="text-align:center; color:var(--muted); padding:20px;">불러오는 중...</div>';
+
       try {
-        const res = await fetch(API_URL, {
-          method: "POST",
-          body: JSON.stringify({
-            action: "save",
-            phone: p,
-            screenId: admScreenId.value.trim(),
-            visits: Math.max(0, parseInt(admVisits.value || "0", 10))
-          })
-        });
-        const data = await res.json();
-        if (data.ok) {
-          alert("구글 시트에 저장되었습니다!");
-          closeAdmin();
-          if (!profileView.classList.contains("hidden") && phone === p) applyTierUI(data.user);
-        } else {
-          throw new Error("fail");
+        const res = await fetch(`${GAS_URL}?action=ranking`).then(r => r.json());
+        if (!res.success || !res.ranking.length) {
+          listEl.innerHTML = '<div style="text-align:center; color:var(--muted); padding:20px;">아직 등록된 원정대원이 없습니다.</div>';
+          return;
         }
+        listEl.innerHTML = res.ranking.map((m, idx) => `
+          <div class="rank-item ${idx === 0 ? 'top1' : ''}">
+            <div class="rank-left">
+              <div class="rank-num">${idx === 0 ? '👑' : idx + 1}</div>
+              <div>
+                <div class="rank-name">${m.name}</div>
+                <div class="rank-tier">${m.tier}</div>
+              </div>
+            </div>
+            <div class="rank-right">
+              <div class="rank-xp">${m.xp} XP</div>
+              <div class="rank-streak">${m.streak >= 2 ? `🔥 ${m.streak}연속` : ''}</div>
+            </div>
+          </div>
+        `).join('');
       } catch (e) {
-        alert("저장에 실패했습니다.");
-      } finally {
-        admSaveBtn.disabled = false;
-        admSaveBtn.innerText = "저장/반영";
+        listEl.innerHTML = '<div style="text-align:center; color:#ff7b72; padding:20px;">불러오기 실패</div>';
       }
     }
-    function handleBackdropClick(e) {
-      if (e.target === adminModal) closeAdmin();
-    }
-    function closeAdmin() {
-      adminModal.classList.add("hidden");
-      pinInput.value = "";
-    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const saved = localStorage.getItem('hcw_phone');
+      if (saved) login(saved);
+    });
   </script>
 </body>
 </html>
