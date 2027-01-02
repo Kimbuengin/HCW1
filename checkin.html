@@ -19,7 +19,7 @@ h1{font-size:1.45rem;color:var(--gold);margin-bottom:6px}.sub{font-size:.86rem;c
 </head>
 <body>
 <div class="wrap">
-  <details class="notice"><summary><span>📢 시즌 1 진행 중! 보상·칭호 안내</span><span>▼</span></summary><div class="notice-body">• <strong>최고 등급(챌린저 챔피언, 80점)</strong> 달성 시 <strong>무료 쿠폰 2장</strong> 지급<br>• 시즌 1 종료 시 <strong>1~3등</strong> 다음 시즌 메인 화면에 성함 게시<br>• 순위권·최고 등급 달성 시 <strong>다음 시즌 특별 칭호</strong> 부여<br>• 회원 등급: 비기너 → 루키 → 싱글 → 세미프로 → 프로 → 투어프로 → 챔피언</div></details>
+  <details class="notice"><summary><span>📢 시즌 1 진행 중! 보상·칭호 안내</span><span>▼</span></summary><div class="notice-body">• 시즌은 <strong>3개월마다 초기화</strong>됩니다.<br>• <strong>최고 등급(챌린저 챔피언, 80점)</strong> 달성 시 <strong>무료 쿠폰 3장</strong> 지급<br>• 시즌 종료 시 <strong>1~3등</strong> 다음 시즌 메인 화면에 성함 게시<br>• 순위권·최고 등급 달성 시 <strong>다음 시즌 특별 칭호</strong> 부여<br>• 회원 등급: 비기너 → 루키 → 싱글 → 세미프로 → 프로 → 투어프로 → 챔피언</div></details>
   <div class="card">
     <h1>⚔️ 현충원 원정대 출석</h1>
     <p class="sub">프렌즈스크린 대전현충원점 · 방문 시 하루 1회 체크</p>
@@ -38,7 +38,7 @@ async function doCheckin(){
   try{
     const r=await fetch(`${GAS_URL}?action=checkin&phone=${p}`).then(x=>x.json());
     if(!r.success){msg.className='msg err';msg.innerText=r.message||'등록되지 않은 번호입니다.';}
-    else{msg.className='msg ok';msg.innerHTML=`✅ 출석 완료!<br>🔥 ${r.streak||1}번째 연속 · 현재 ${r.xp||''}점`;}
+    else{msg.className='msg ok';msg.innerHTML=`✅ 출석 완료!<br>🔥 ${r.streak||1}회 연속 방문 중! · 현재 ${r.xp||''}점`;}
   }catch{msg.className='msg err';msg.innerText='서버 연결에 실패했습니다.';}
   btn.disabled=false;
 }
