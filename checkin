@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>현충원 원정대 | 출석 체크</title>
+<style>
+:root{--bg:#121417;--card:#1c1f24;--gold:#f5c518;--fire:#ff6b35;--txt:#f1f3f5;--mut:#9aa0a6}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.card{width:100%;max-width:400px;background:var(--card);border-radius:16px;padding:28px 22px;border:1px solid #2b3038;box-shadow:0 8px 24px rgba(0,0,0,.4);text-align:center}
+h1{font-size:1.45rem;color:var(--gold);margin-bottom:6px}.sub{font-size:.86rem;color:var(--mut);margin-bottom:22px}
+.input{width:100%;padding:14px;border-radius:10px;border:1px solid #353b45;background:#14171a;color:#fff;font-size:1.1rem;text-align:center;margin-bottom:14px;outline:0;letter-spacing:1px}.input:focus{border-color:var(--gold)}
+.btn{width:100%;padding:14px;border:none;border-radius:10px;background:var(--gold);color:#000;font-size:1.05rem;font-weight:800;cursor:pointer}.btn:disabled{opacity:.6}
+.msg{margin-top:16px;min-height:24px;font-size:.95rem;line-height:1.5;font-weight:700}.ok{color:#51cf66}.err{color:#ff7b72}
+.link{display:inline-block;margin-top:18px;font-size:.85rem;color:var(--mut);text-decoration:underline}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>⚔️ 현충원 원정대 출석</h1>
+  <p class="sub">프렌즈스크린 대전현충원점 · 방문 시 1회 체크</p>
+  <input id="phone" class="input" type="tel" placeholder="휴대폰 번호 (예: 01012345678)" maxlength="13">
+  <button id="btn" class="btn" onclick="doCheckin()">출석 체크하기</button>
+  <div id="msg" class="msg"></div>
+  <a class="link" href="index.html">내 등급 · 명예의 전당 보러가기 →</a>
+</div>
+<script>
+const GAS_URL='https://script.google.com/macros/s/AKfycbxc3UpsVFZs2C1fjejvFLm4PveHwj6FIdKeXLCEBx7o-uuiTQ7WqIageVZhMapmpC4Prw/exec';
+async function doCheckin(){
+  const p=phone.value.replace(/[^0-9]/g,'');
+  if(p.length<9){msg.className='msg err';msg.innerText='휴대폰 번호를 정확히 입력해 주세요.';return;}
+  btn.disabled=true;msg.className='msg';msg.innerText='출석 처리 중...';
+  try{
+    const r=await fetch(`${GAS_URL}?action=checkin&phone=${p}`).then(x=>x.json());
+    if(!r.success){msg.className='msg err';msg.innerText=r.message||'등록되지 않은 번호입니다.';}
+    else{msg.className='msg ok';msg.innerHTML=`✅ 출석 완료!<br>🔥 ${r.streak||1}연속 · 현재 ${r.xp||''} XP`;}
+  }catch{msg.className='msg err';msg.innerText='서버 연결에 실패했습니다.';}
+  btn.disabled=false;
+}
+</script>
+</body>
+</html>
