@@ -14,7 +14,6 @@
       --fire: #ff6b35;
       --text: #f1f3f5;
       --muted: #9aa0a6;
-      --green: #2ecc71;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -55,12 +54,8 @@
       font-size: 0.92rem;
       font-weight: 700;
       cursor: pointer;
-      transition: 0.2s;
     }
-    .tab-btn.active {
-      background: var(--gold);
-      color: #000;
-    }
+    .tab-btn.active { background: var(--gold); color: #000; }
 
     .card {
       background: var(--card);
@@ -71,7 +66,6 @@
     }
     .hidden { display: none !important; }
 
-    /* 로그인 화면 */
     .login-box label {
       display: block;
       font-size: 0.88rem;
@@ -120,22 +114,34 @@
       min-height: 20px;
     }
 
-    /* 내 프로필 화면 */
+    /* 휘장 영역 */
+    .emblem-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .emblem-img {
+      width: 120px;
+      height: 120px;
+      object-fit: contain;
+      filter: drop-shadow(0 6px 14px rgba(245, 197, 24, 0.35));
+      margin-bottom: 8px;
+    }
     .tier-badge {
       display: inline-block;
       background: linear-gradient(135deg, #2b2410, #1c1f24);
       border: 1px solid var(--gold);
       color: var(--gold);
-      padding: 6px 14px;
+      padding: 5px 14px;
       border-radius: 999px;
       font-size: 0.9rem;
       font-weight: 800;
-      margin-bottom: 10px;
     }
     .profile-name {
       font-size: 1.5rem;
       font-weight: 800;
-      margin-bottom: 14px;
+      margin: 10px 0 14px;
     }
     .streak-box {
       background: linear-gradient(135deg, #331e14, #221712);
@@ -209,19 +215,24 @@
       align-items: center;
       justify-content: space-between;
       background: var(--card-sub);
-      padding: 12px 14px;
+      padding: 10px 12px;
       border-radius: 10px;
     }
     .rank-item.top1 { border: 1px solid var(--gold); background: #262214; }
     .rank-left { display: flex; align-items: center; gap: 10px; }
     .rank-num {
-      width: 26px;
+      width: 24px;
       font-weight: 800;
       color: var(--gold);
       text-align: center;
     }
+    .rank-emblem {
+      width: 34px;
+      height: 34px;
+      object-fit: contain;
+    }
     .rank-name { font-weight: 700; font-size: 0.95rem; }
-    .rank-tier { font-size: 0.78rem; color: var(--muted); }
+    .rank-tier { font-size: 0.76rem; color: var(--muted); }
     .rank-right { text-align: right; }
     .rank-xp { font-weight: 800; color: var(--gold); font-size: 0.95rem; }
     .rank-streak { font-size: 0.78rem; color: var(--fire); }
@@ -239,9 +250,7 @@
       <button class="tab-btn" id="tabRank" onclick="switchTab('rank')">명예의 전당</button>
     </div>
 
-    <!-- 내 원정 정보 탭 -->
     <div class="card" id="panelMe">
-      <!-- 로그인 뷰 -->
       <div class="login-box" id="loginView">
         <label for="phoneInput">등록된 휴대폰 번호로 조회하세요</label>
         <input id="phoneInput" class="input" type="tel" placeholder="예: 01012345678" maxlength="13">
@@ -249,9 +258,11 @@
         <div class="msg" id="loginMsg"></div>
       </div>
 
-      <!-- 로그인 후 프로필 뷰 -->
       <div id="profileView" class="hidden" style="text-align:center;">
-        <div class="tier-badge" id="pTier">🥉 신입 원정대원</div>
+        <div class="emblem-wrap">
+          <img id="pEmblem" class="emblem-img" src="iron.png" alt="등급 휘장">
+          <div class="tier-badge" id="pTier">아이언 원정대원</div>
+        </div>
         <div class="profile-name" id="pName">홍길동님</div>
 
         <div class="streak-box" id="streakBox">
@@ -282,7 +293,6 @@
       </div>
     </div>
 
-    <!-- 명예의 전당 탭 -->
     <div class="card hidden" id="panelRank">
       <div style="font-weight:800; color:var(--gold); margin-bottom:12px; font-size:1.05rem;">
         🏆 시즌 XP TOP 10
@@ -295,6 +305,16 @@
 
   <script>
     const GAS_URL = 'https://script.google.com/macros/s/AKfycbxc3UpsVFZs2C1fjejvFLm4PveHwj6FIdKeXLCEBx7o-uuiTQ7WqIageVZhMapmpC4Prw/exec';
+
+    function getTierInfo(xp) {
+      if (xp >= 80) return { name: '챌린저 원정대장', img: 'challenger.png', prev: 80, next: 80 };
+      if (xp >= 50) return { name: '마스터 원정대원', img: 'master.png',     prev: 50, next: 80 };
+      if (xp >= 35) return { name: '플래티넘 원정대원', img: 'platinum.png', prev: 35, next: 50 };
+      if (xp >= 20) return { name: '골드 원정대원',   img: 'gold.png',       prev: 20, next: 35 };
+      if (xp >= 10) return { name: '실버 원정대원',   img: 'silver.png',     prev: 10, next: 20 };
+      if (xp >= 5)  return { name: '브론즈 원정대원', img: 'bronze.png',     prev: 5,  next: 10 };
+      return { name: '아이언 원정대원', img: 'iron.png', prev: 0, next: 5 };
+    }
 
     function switchTab(tab) {
       const isMe = tab === 'me';
@@ -334,9 +354,13 @@
       document.getElementById('loginView').classList.add('hidden');
       document.getElementById('profileView').classList.remove('hidden');
 
-      document.getElementById('pTier').innerText = data.tier;
+      const xp = Number(data.xp) || 0;
+      const t = getTierInfo(xp);
+
+      document.getElementById('pEmblem').src = t.img;
+      document.getElementById('pTier').innerText = t.name;
       document.getElementById('pName').innerText = `${data.name}님`;
-      document.getElementById('pXp').innerText = `${data.xp} XP`;
+      document.getElementById('pXp').innerText = `${xp} XP`;
 
       const box = document.getElementById('streakBox');
       const title = document.getElementById('pStreakTitle');
@@ -353,18 +377,11 @@
         sub.innerText = '매장 방문 후 5일 이내 재방문하면 🔥 버프가 켜집니다!';
       }
 
-      const xp = Number(data.xp) || 0;
-      let prev = 0, next = 5;
-      if (xp >= 50) { prev = 50; next = 50; }
-      else if (xp >= 30) { prev = 30; next = 50; }
-      else if (xp >= 15) { prev = 15; next = 30; }
-      else if (xp >= 5)  { prev = 5;  next = 15; }
-
-      const pct = xp >= 50 ? 100 : Math.min(100, Math.round(((xp - prev) / (next - prev)) * 100));
+      const pct = xp >= 80 ? 100 : Math.min(100, Math.round(((xp - t.prev) / (t.next - t.prev)) * 100));
       document.getElementById('pBar').style.width = `${pct}%`;
-      document.getElementById('pNext').innerText = xp >= 50
-        ? '최고 등급 달성!'
-        : `다음 등급까지 ${(next - xp).toFixed(1).replace(/\.0$/, '')} XP`;
+      document.getElementById('pNext').innerText = xp >= 80
+        ? '최고 등급(챌린저) 달성!'
+        : `다음 등급까지 ${(t.next - xp).toFixed(1).replace(/\.0$/, '')} XP`;
     }
 
     function logout() {
@@ -384,21 +401,25 @@
           listEl.innerHTML = '<div style="text-align:center; color:var(--muted); padding:20px;">아직 등록된 원정대원이 없습니다.</div>';
           return;
         }
-        listEl.innerHTML = res.ranking.map((m, idx) => `
-          <div class="rank-item ${idx === 0 ? 'top1' : ''}">
-            <div class="rank-left">
-              <div class="rank-num">${idx === 0 ? '👑' : idx + 1}</div>
-              <div>
-                <div class="rank-name">${m.name}</div>
-                <div class="rank-tier">${m.tier}</div>
+        listEl.innerHTML = res.ranking.map((m, idx) => {
+          const t = getTierInfo(Number(m.xp) || 0);
+          return `
+            <div class="rank-item ${idx === 0 ? 'top1' : ''}">
+              <div class="rank-left">
+                <div class="rank-num">${idx === 0 ? '👑' : idx + 1}</div>
+                <img class="rank-emblem" src="${t.img}" alt="${t.name}">
+                <div>
+                  <div class="rank-name">${m.name}</div>
+                  <div class="rank-tier">${t.name}</div>
+                </div>
+              </div>
+              <div class="rank-right">
+                <div class="rank-xp">${m.xp} XP</div>
+                <div class="rank-streak">${m.streak >= 2 ? `🔥 ${m.streak}연속` : ''}</div>
               </div>
             </div>
-            <div class="rank-right">
-              <div class="rank-xp">${m.xp} XP</div>
-              <div class="rank-streak">${m.streak >= 2 ? `🔥 ${m.streak}연속` : ''}</div>
-            </div>
-          </div>
-        `).join('');
+          `;
+        }).join('');
       } catch (e) {
         listEl.innerHTML = '<div style="text-align:center; color:#ff7b72; padding:20px;">불러오기 실패</div>';
       }
